@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Secretaría Académica - IESTP Chota</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -14,18 +14,28 @@
         .nav-item { cursor: pointer; transition: all 0.3s; border-bottom: 3px solid transparent; }
         .nav-item:hover { border-bottom: 3px solid #ffcc00; color: #003366; }
         
-        /* Modal Styles */
+        /* Modal Styles Mejorados para Móvil */
         .modal {
             display: none; position: fixed; z-index: 100; left: 0; top: 0;
-            width: 100%; height: 100%; overflow: auto; 
+            width: 100%; height: 100%; overflow: hidden; /* Evita doble scroll */
             background-color: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
         }
         .modal-content {
-            background-color: #fefefe; margin: 2% auto; padding: 0;
-            border: 1px solid #888; width: 90%; max-width: 900px;
+            background-color: #fefefe; 
+            margin: 2vh auto; /* Margen dinámico */
+            padding: 0;
+            border: 1px solid #888; 
+            width: 95%; /* Más ancho en móvil */
+            max-width: 900px;
+            max-height: 95vh; /* Altura máxima para permitir scroll interno */
+            overflow-y: auto; /* Scroll dentro del modal */
             border-radius: 8px; box-shadow: 0 4px 25px rgba(0,0,0,0.3);
             animation: slideDown 0.3s ease-out; position: relative;
         }
+        /* Scrollbar suave para los modales */
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+
         @keyframes slideDown {
             from {transform: translateY(-50px); opacity: 0;}
             to {transform: translateY(0); opacity: 1;}
@@ -34,10 +44,11 @@
             background-color: #003366; color: white; padding: 15px 20px;
             border-top-left-radius: 8px; border-top-right-radius: 8px;
             display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 10; /* Header fijo */
         }
-        .close-btn { color: white; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-btn { color: white; font-size: 28px; font-weight: bold; cursor: pointer; padding: 0 10px; }
         .close-btn:hover { color: #ffcc00; }
-        .modal-body { padding: 30px; }
+        .modal-body { padding: 20px; } /* Padding ajustado */
         
         /* Success Message Animation */
         .success-box { display: none; animation: fadeIn 0.5s; }
@@ -47,38 +58,42 @@
         .animate-fade-in { animation: fadeIn 0.5s; }
         
         /* Tab Styles */
-        .tab-btn { padding: 10px 20px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: bold; color: #555; }
+        .tab-btn { padding: 10px 15px; cursor: pointer; border-bottom: 3px solid transparent; font-weight: bold; color: #555; white-space: nowrap; }
         .tab-btn.active { border-bottom: 3px solid #003366; color: #003366; }
         .tab-content { display: none; padding-top: 20px; }
         .tab-content.active { display: block; }
+
+        /* Menú Móvil */
+        #mobile-menu { transition: all 0.3s ease-in-out; }
     </style>
 </head>
 <body class="bg-gray-100 flex flex-col min-h-screen">
 
-    <!-- Top Bar -->
-    <div class="bg-gray-800 text-white text-sm py-2">
-        <div class="container mx-auto px-4 flex justify-between items-center">
-            <div><i class="fas fa-phone-alt mr-2"></i> (076) 351122 | <i class="fas fa-envelope mr-2"></i> secretaria@iestpchota.edu.pe</div>
-            <!-- Redes Sociales Interactivas -->
+    <div class="bg-gray-800 text-white text-xs md:text-sm py-2">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+            <div class="mb-2 md:mb-0"><i class="fas fa-phone-alt mr-2"></i> (076) 351122 | <i class="fas fa-envelope mr-2"></i> secretaria@iestpchota.edu.pe</div>
             <div>
-                <i onclick="openModal('modal-social')" class="fab fa-facebook-f mr-3 cursor-pointer hover:text-accent transition" title="Ver Facebook"></i> 
-                <i onclick="openModal('modal-social')" class="fab fa-twitter mr-3 cursor-pointer hover:text-accent transition" title="Ver Twitter"></i> 
-                <i onclick="openModal('modal-social')" class="fab fa-instagram cursor-pointer hover:text-accent transition" title="Ver Instagram"></i>
+                <i onclick="openModal('modal-social')" class="fab fa-facebook-f mr-3 cursor-pointer hover:text-accent transition text-lg" title="Ver Facebook"></i> 
+                <i onclick="openModal('modal-social')" class="fab fa-twitter mr-3 cursor-pointer hover:text-accent transition text-lg" title="Ver Twitter"></i> 
+                <i onclick="openModal('modal-social')" class="fab fa-instagram cursor-pointer hover:text-accent transition text-lg" title="Ver Instagram"></i>
             </div>
         </div>
     </div>
 
-    <!-- Header & Nav -->
     <header class="bg-white shadow-md sticky top-0 z-50">
         <div class="container mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex items-center space-x-3 cursor-pointer" onclick="window.location.reload()">
-                <div class="w-12 h-12 bg-iestp rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg">CH</div>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-iestp rounded-full flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-lg flex-shrink-0">CH</div>
                 <div>
-                    <h1 class="text-2xl font-bold text-iestp leading-none">IESTP "CHOTA"</h1>
-                    <span class="text-sm text-gray-600 font-semibold tracking-widest">SECRETARÍA ACADÉMICA</span>
+                    <h1 class="text-xl md:text-2xl font-bold text-iestp leading-none">IESTP "CHOTA"</h1>
+                    <span class="text-xs md:text-sm text-gray-600 font-semibold tracking-widest block">SECRETARÍA ACADÉMICA</span>
                 </div>
             </div>
             
+            <button onclick="toggleMobileMenu()" class="md:hidden text-iestp text-2xl focus:outline-none p-2 border rounded">
+                <i class="fas fa-bars"></i>
+            </button>
+
             <nav class="hidden md:flex space-x-6 font-semibold text-gray-700">
                 <a class="nav-item py-2" onclick="closeAllModals()">INICIO</a>
                 <a class="nav-item py-2" onclick="openModal('modal-nosotros')">NOSOTROS</a>
@@ -88,65 +103,70 @@
                 <a class="nav-item py-2" onclick="openModal('modal-contacto')">CONTACTO</a>
             </nav>
         </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-gray-50 border-t border-gray-200 shadow-lg">
+            <div class="flex flex-col p-4 space-y-2">
+                <a class="block py-3 px-4 bg-white rounded shadow-sm text-gray-700 font-bold active:bg-blue-50" onclick="toggleMobileMenu(); closeAllModals()">INICIO</a>
+                <a class="block py-3 px-4 bg-white rounded shadow-sm text-gray-700 font-bold active:bg-blue-50" onclick="toggleMobileMenu(); openModal('modal-nosotros')">NOSOTROS</a>
+                <a class="block py-3 px-4 bg-white rounded shadow-sm text-gray-700 font-bold active:bg-blue-50" onclick="toggleMobileMenu(); openModal('modal-tramites-menu')">TRÁMITES</a>
+                <a class="block py-3 px-4 bg-white rounded shadow-sm text-gray-700 font-bold active:bg-blue-50" onclick="toggleMobileMenu(); openModal('modal-programas')">PROGRAMAS</a>
+                <a class="block py-3 px-4 bg-white rounded shadow-sm text-gray-700 font-bold active:bg-blue-50" onclick="toggleMobileMenu(); openModal('modal-descargas')">DESCARGAS</a>
+                <a class="block py-3 px-4 bg-white rounded shadow-sm text-gray-700 font-bold active:bg-blue-50" onclick="toggleMobileMenu(); openModal('modal-contacto')">CONTACTO</a>
+            </div>
+        </div>
     </header>
 
-    <!-- === CONTENIDO PRINCIPAL === -->
-    
-    <!-- Hero Slider -->
-    <section class="relative bg-iestp text-white h-80 flex items-center">
+    <section class="relative bg-iestp text-white h-64 md:h-80 flex items-center">
         <div class="absolute inset-0 bg-black opacity-40"></div>
         <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')] bg-cover bg-center mix-blend-overlay"></div>
         <div class="container mx-auto px-4 relative z-10 text-center md:text-left">
-            <h2 class="text-4xl md:text-5xl font-bold mb-4">Gestión Académica Digital</h2>
-            <p class="text-xl mb-6 max-w-2xl">Modernizando los servicios educativos para la excelencia profesional.</p>
-            <button onclick="openModal('modal-tramite-matricula')" class="bg-accent text-gray-900 font-bold py-3 px-8 rounded hover:bg-yellow-400 transition shadow-lg">
+            <h2 class="text-3xl md:text-5xl font-bold mb-3 md:mb-4 leading-tight">Gestión Académica Digital</h2>
+            <p class="text-lg md:text-xl mb-6 max-w-2xl mx-auto md:mx-0">Modernizando los servicios educativos para la excelencia profesional.</p>
+            <button onclick="openModal('modal-tramite-matricula')" class="bg-accent text-gray-900 font-bold py-3 px-8 rounded hover:bg-yellow-400 transition shadow-lg w-full md:w-auto">
                 MATRÍCULA 2026-I
             </button>
         </div>
     </section>
 
-    <!-- Sección Mixta -->
-    <section class="bg-gray-100 py-12">
+    <section class="bg-gray-100 py-8 md:py-12">
         <div class="container mx-auto px-4">
             <div class="flex flex-col md:flex-row gap-8">
-                <!-- Comunicados -->
-                <div class="md:w-2/3">
-                    <h3 class="text-2xl font-bold text-iestp mb-6 border-l-4 border-iestp pl-3">Comunicados Recientes</h3>
+                <div class="w-full md:w-2/3 order-2 md:order-1">
+                    <h3 class="text-xl md:text-2xl font-bold text-iestp mb-6 border-l-4 border-iestp pl-3">Comunicados Recientes</h3>
                     <div class="grid gap-4">
                         <div class="bg-white p-4 rounded shadow flex items-center hover:shadow-md transition">
-                            <div class="bg-red-600 text-white w-16 h-16 flex flex-col items-center justify-center rounded mr-4 font-bold">
-                                <span class="text-2xl">15</span><span class="text-xs">AGO</span>
+                            <div class="bg-red-600 text-white w-12 h-12 md:w-16 md:h-16 flex flex-col items-center justify-center rounded mr-4 font-bold flex-shrink-0">
+                                <span class="text-lg md:text-2xl">15</span><span class="text-[10px] md:text-xs">AGO</span>
                             </div>
                             <div>
-                                <h4 class="font-bold text-lg text-gray-800">Inicio de Clases Semestre 2025-II</h4>
+                                <h4 class="font-bold text-base md:text-lg text-gray-800">Inicio de Clases Semestre 2025-II</h4>
                                 <p class="text-gray-600 text-sm">Bienvenidos a todos los estudiantes. La ceremonia de apertura será en el auditorio...</p>
                             </div>
                         </div>
                         <div class="bg-white p-4 rounded shadow flex items-center hover:shadow-md transition">
-                            <div class="bg-blue-600 text-white w-16 h-16 flex flex-col items-center justify-center rounded mr-4 font-bold">
-                                <span class="text-2xl">10</span><span class="text-xs">AGO</span>
+                            <div class="bg-blue-600 text-white w-12 h-12 md:w-16 md:h-16 flex flex-col items-center justify-center rounded mr-4 font-bold flex-shrink-0">
+                                <span class="text-lg md:text-2xl">10</span><span class="text-[10px] md:text-xs">AGO</span>
                             </div>
                             <div>
-                                <h4 class="font-bold text-lg text-gray-800">Cronograma de Matrícula Extemporánea</h4>
+                                <h4 class="font-bold text-base md:text-lg text-gray-800">Cronograma de Matrícula Extemporánea</h4>
                                 <p class="text-gray-600 text-sm">Última oportunidad para regularizar matrícula con recargo del 5%...</p>
                             </div>
                         </div>
                     </div>
                 </div>
-                <!-- LOGIN INTRANET -->
-                <div class="md:w-1/3">
-                    <div class="bg-white p-6 rounded shadow-lg border-t-4 border-accent sticky top-24">
-                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center"><i class="fas fa-user-lock mr-2 text-iestp"></i> Intranet Académica</h3>
+                <div class="w-full md:w-1/3 order-1 md:order-2">
+                    <div class="bg-white p-6 rounded shadow-lg border-t-4 border-accent md:sticky md:top-24">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center"><i class="fas fa-user-lock mr-2 text-iestp"></i> Unidad Académica</h3>
                         <form onsubmit="event.preventDefault(); openIntranetDashboard();">
                             <div class="mb-4">
                                 <label class="block text-gray-700 text-sm font-bold mb-2">Usuario / DNI</label>
-                                <input type="text" class="w-full p-2 border rounded focus:border-iestp outline-none" placeholder="70123456" value="70123456">
+                                <input type="text" class="w-full p-3 border rounded focus:border-iestp outline-none bg-gray-50" placeholder="" value="">
                             </div>
                             <div class="mb-6">
                                 <label class="block text-gray-700 text-sm font-bold mb-2">Contraseña</label>
-                                <input type="password" class="w-full p-2 border rounded focus:border-iestp outline-none" placeholder="••••••••" value="password">
+                                <input type="password" class="w-full p-3 border rounded focus:border-iestp outline-none bg-gray-50" placeholder="" value="">
                             </div>
-                            <button type="submit" class="w-full bg-iestp text-white font-bold py-2 px-4 rounded hover:bg-blue-800 transition">INGRESAR</button>
+                            <button type="submit" class="w-full bg-iestp text-white font-bold py-3 px-4 rounded hover:bg-blue-800 transition">INGRESAR</button>
                             <div class="mt-4 text-center text-sm">
                                 <a href="#" class="text-blue-600 hover:underline">¿Olvidaste tu contraseña?</a>
                             </div>
@@ -157,13 +177,10 @@
         </div>
     </section>
 
-    <!-- === VENTANAS MODALES === -->
-
-    <!-- Modal NOSOTROS -->
     <div id="modal-nosotros" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="text-2xl font-bold"><i class="fas fa-university mr-2"></i> Nuestra Institución</h2>
+                <h2 class="text-xl md:text-2xl font-bold"><i class="fas fa-university mr-2"></i> Nuestra Institución</h2>
                 <span class="close-btn" onclick="closeModal('modal-nosotros')">&times;</span>
             </div>
             <div class="modal-body">
@@ -172,12 +189,12 @@
                     <span class="text-gray-500 hover:text-iestp cursor-pointer">Secretaría Académica</span>
                 </div>
                 <div class="flex flex-col md:flex-row gap-8">
-                    <div class="md:w-1/2">
-                        <img src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Instituto" class="rounded-lg shadow-md mb-4 w-full h-64 object-cover">
+                    <div class="w-full md:w-1/2">
+                        <img src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Instituto" class="rounded-lg shadow-md mb-4 w-full h-48 md:h-64 object-cover">
                         <h3 class="text-xl font-bold text-iestp mb-2">Historia del IESTP "Chota"</h3>
                         <p class="text-gray-700 text-justify text-sm">El Instituto de Educación Superior Tecnológico Público "Chota" fue creado con el objetivo de brindar educación técnica de calidad a la provincia. A lo largo de los años, nos hemos consolidado como un referente académico, formando profesionales competentes que contribuyen al desarrollo socioeconómico de la región Cajamarca.</p>
                     </div>
-                    <div class="md:w-1/2 space-y-6">
+                    <div class="w-full md:w-1/2 space-y-6">
                         <div class="bg-blue-50 p-4 rounded-l-md border-l-4 border-iestp">
                             <h4 class="font-bold text-lg text-iestp mb-2">Misión Institucional</h4>
                             <p class="text-gray-600 text-sm">Somos una Institución de Educación Superior licenciada que forma profesionales técnicos competentes, con práctica de valores, cultura ambiental, investigación e innovación tecnológica para el desarrollo sostenible.</p>
@@ -196,7 +213,6 @@
         </div>
     </div>
 
-    <!-- Modal REDES SOCIALES -->
     <div id="modal-social" class="modal">
         <div class="modal-content" style="max-width: 500px;">
             <div class="bg-blue-600 h-32 w-full rounded-t-lg relative">
@@ -224,7 +240,6 @@
         </div>
     </div>
 
-    <!-- Modal PROGRAMAS -->
     <div id="modal-programas" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -255,11 +270,10 @@
                     </div>
                 </div>
 
-               <!-- Detalle APSTI -->
-                <div id="detalle-apsti" class="hidden animate-fade-in carrera-detail">
-                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline"><i class="fas fa-arrow-left"></i> Volver</button>
+               <div id="detalle-apsti" class="hidden animate-fade-in carrera-detail">
+                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline flex items-center"><i class="fas fa-arrow-left mr-2"></i> Volver</button>
                     <div class="bg-blue-50 p-4 rounded mb-4 border-l-4 border-iestp">
-                        <h3 class="text-xl font-bold text-iestp">Arquitectura de Plataformas y Servicios TI</h3>
+                        <h3 class="text-lg md:text-xl font-bold text-iestp">Arquitectura de Plataformas y Servicios TI</h3>
                     </div>
                     <div class="space-y-3">
                         <div class="border rounded overflow-hidden">
@@ -277,11 +291,10 @@
                     </div>
                 </div>
 
-                <!-- Detalle Enfermería -->
                 <div id="detalle-enfermeria" class="hidden animate-fade-in carrera-detail">
-                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline"><i class="fas fa-arrow-left"></i> Volver</button>
+                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline flex items-center"><i class="fas fa-arrow-left mr-2"></i> Volver</button>
                     <div class="bg-green-50 p-4 rounded mb-4 border-l-4 border-green-600">
-                        <h3 class="text-xl font-bold text-green-700">Enfermería Técnica</h3>
+                        <h3 class="text-lg md:text-xl font-bold text-green-700">Enfermería Técnica</h3>
                     </div>
                     <div class="space-y-3">
                         <div class="border rounded overflow-hidden">
@@ -299,11 +312,10 @@
                     </div>
                 </div>
 
-                <!-- Detalle Contabilidad -->
                 <div id="detalle-conta" class="hidden animate-fade-in carrera-detail">
-                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline"><i class="fas fa-arrow-left"></i> Volver</button>
+                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline flex items-center"><i class="fas fa-arrow-left mr-2"></i> Volver</button>
                     <div class="bg-yellow-50 p-4 rounded mb-4 border-l-4 border-yellow-600">
-                        <h3 class="text-xl font-bold text-yellow-700">Contabilidad</h3>
+                        <h3 class="text-lg md:text-xl font-bold text-yellow-700">Contabilidad</h3>
                     </div>
                     <div class="space-y-3">
                         <div class="border rounded overflow-hidden">
@@ -321,11 +333,10 @@
                     </div>
                 </div>
 
-                <!-- Detalle Agropecuaria -->
                 <div id="detalle-agro" class="hidden animate-fade-in carrera-detail">
-                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline"><i class="fas fa-arrow-left"></i> Volver</button>
+                    <button onclick="hideCarreraDetail()" class="mb-4 text-blue-600 font-bold hover:underline flex items-center"><i class="fas fa-arrow-left mr-2"></i> Volver</button>
                     <div class="bg-green-100 p-4 rounded mb-4 border-l-4 border-green-800">
-                        <h3 class="text-xl font-bold text-green-900">Producción Agropecuaria</h3>
+                        <h3 class="text-lg md:text-xl font-bold text-green-900">Producción Agropecuaria</h3>
                     </div>
                     <div class="space-y-3">
                         <div class="border rounded overflow-hidden">
@@ -347,29 +358,28 @@
     </div>
 
 
-    <!-- Modal DESCARGAS -->
     <div id="modal-descargas" class="modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="text-xl font-bold">Descargas y Formatos</h2>
                 <span class="close-btn" onclick="closeModal('modal-descargas')">&times;</span>
             </div>
-            <div class="modal-body">
-                <table class="w-full text-left border-collapse">
+            <div class="modal-body overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[500px] md:min-w-0">
                     <thead><tr class="bg-gray-100"><th class="p-3 border">Documento</th><th class="p-3 border">Acción</th></tr></thead>
                     <tbody>
                         <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> FUT 2025 (General)</td><td class="p-3 border"><button onclick="openPreview('FUT - General')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
-                        <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> FUT - EFSRT (Prácticas)</td><td class="p-3 border"><button onclick="openPreview('Solicitud de EFSRT')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
+                        <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> FUT - EFSRT </td><td class="p-3 border"><button onclick="openPreview('Solicitud de EFSRT')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
                         <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> FUT - Constancia de Estudios</td><td class="p-3 border"><button onclick="openPreview('Solicitud de Constancia')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
-                        <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> Sílabus APSTI 2025-I</td><td class="p-3 border"><button onclick="openPreview('Sílabus APSTI')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
+                        <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> Sílabus </td><td class="p-3 border"><button onclick="openPreview('Sílabus APSTI')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
                         <tr><td class="p-3 border"><i class="far fa-file-pdf text-red-500 mr-2"></i> Reglamento Interno</td><td class="p-3 border"><button onclick="openPreview('Reglamento Interno')" class="text-blue-600 font-bold hover:underline text-xs"><i class="fas fa-eye"></i> Vista Previa</button></td></tr>
                     </tbody>
                 </table>
+                <p class="md:hidden text-xs text-gray-500 mt-2 text-center">Desliza para ver más →</p>
             </div>
         </div>
     </div>
 
-    <!-- === MODAL MENÚ TRÁMITES (PRINCIPAL) === -->
     <div id="modal-tramites-menu" class="modal">
         <div class="modal-content" style="max-width: 600px;">
             <div class="modal-header">
@@ -377,15 +387,15 @@
                 <span class="close-btn" onclick="closeModal('modal-tramites-menu')">&times;</span>
             </div>
             <div class="modal-body grid gap-4">
-                <button onclick="switchModal('modal-tramites-menu', 'modal-tramite-matricula')" class="p-4 border rounded hover:bg-blue-50 flex items-center justify-between group">
+                <button onclick="switchModal('modal-tramites-menu', 'modal-tramite-matricula')" class="p-4 border rounded hover:bg-blue-50 flex items-center justify-between group bg-white shadow-sm w-full">
                     <span class="font-bold text-iestp"><i class="fas fa-file-signature mr-3"></i> Matrícula en Línea</span>
                     <i class="fas fa-arrow-right text-gray-400 group-hover:text-iestp"></i>
                 </button>
-                <button onclick="switchModal('modal-tramites-menu', 'modal-tramite-convalidacion')" class="p-4 border rounded hover:bg-blue-50 flex items-center justify-between group">
-                    <span class="font-bold text-iestp"><i class="fas fa-exchange-alt mr-3"></i> Convalidación de Estudios</span>
+                <button onclick="switchModal('modal-tramites-menu', 'modal-tramite-convalidacion')" class="p-4 border rounded hover:bg-blue-50 flex items-center justify-between group bg-white shadow-sm w-full">
+                    <span class="font-bold text-iestp"><i class="fas fa-exchange-alt mr-3"></i> Convalidación</span>
                     <i class="fas fa-arrow-right text-gray-400 group-hover:text-iestp"></i>
                 </button>
-                <button onclick="switchModal('modal-tramites-menu', 'modal-tramite-titulacion')" class="p-4 border rounded hover:bg-blue-50 flex items-center justify-between group">
+                <button onclick="switchModal('modal-tramites-menu', 'modal-tramite-titulacion')" class="p-4 border rounded hover:bg-blue-50 flex items-center justify-between group bg-white shadow-sm w-full">
                     <span class="font-bold text-iestp"><i class="fas fa-graduation-cap mr-3"></i> Trámite de Titulación</span>
                     <i class="fas fa-arrow-right text-gray-400 group-hover:text-iestp"></i>
                 </button>
@@ -393,57 +403,50 @@
         </div>
     </div>
 
-    <!-- === 1. MODAL DETALLADO MATRÍCULA === -->
     <div id="modal-tramite-matricula" class="modal">
         <div class="modal-content">
             <div class="modal-header bg-blue-700">
-                <h2 class="text-xl font-bold"><i class="fas fa-file-signature mr-2"></i> Trámite: Matrícula en Línea</h2>
+                <h2 class="text-lg md:text-xl font-bold truncate"><i class="fas fa-file-signature mr-2"></i> Trámite: Matrícula</h2>
                 <span class="close-btn" onclick="closeModal('modal-tramite-matricula')">&times;</span>
             </div>
             <div class="modal-body">
-                <!-- Tabs -->
-                <div class="flex border-b mb-4 overflow-x-auto">
+                <div class="flex border-b mb-4 overflow-x-auto pb-1">
                     <div class="tab-btn active" onclick="openTab(event, 'mat-requisitos', 'tab-content-mat')">Requisitos</div>
                     <div class="tab-btn" onclick="openTab(event, 'mat-costos', 'tab-content-mat')">Costos</div>
                     <div class="tab-btn" onclick="openTab(event, 'mat-formulario', 'tab-content-mat')">Formulario</div>
-                    <div class="tab-btn" onclick="openTab(event, 'mat-estado', 'tab-content-mat')">Estado Trámite</div>
+                    <div class="tab-btn" onclick="openTab(event, 'mat-estado', 'tab-content-mat')">Estado</div>
                 </div>
                 
-                <!-- Tab: Requisitos -->
                 <div id="mat-requisitos" class="tab-content tab-content-mat active">
                     <h3 class="font-bold text-lg mb-2 text-gray-800">Requisitos para Matrícula Regular</h3>
-                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                    <ul class="list-disc pl-5 space-y-2 text-gray-700 text-sm md:text-base">
                         <li>Ficha de matrícula debidamente llenada (Virtual).</li>
                         <li>Haber aprobado todas las unidades didácticas del semestre anterior.</li>
                         <li>No adeudar libros a la biblioteca ni materiales a los laboratorios.</li>
                         <li>Recibo de pago por derecho de matrícula.</li>
-                        <li>Seguro contra accidentes (Autoseguro) vigente.</li>
                     </ul>
                 </div>
-                <!-- Tab: Costos -->
                 <div id="mat-costos" class="tab-content tab-content-mat">
                     <table class="w-full text-left border mb-4">
                         <thead class="bg-gray-100"><tr><th class="p-2 border">Concepto</th><th class="p-2 border">Monto</th></tr></thead>
                         <tbody>
-                            <tr><td class="p-2 border">Matrícula Regular</td><td class="p-2 border">S/ 50.00</td></tr>
-                            <tr><td class="p-2 border">Matrícula Extemporánea</td><td class="p-2 border">S/ 65.00</td></tr>
-                            <tr><td class="p-2 border">Autoseguro (Anual)</td><td class="p-2 border">S/ 10.00</td></tr>
+                            <tr><td class="p-2 border">Matrícula Regular</td><td class="p-2 border">S/ 100.00</td></tr>
+                            <tr><td class="p-2 border">Matrícula Extemporánea</td><td class="p-2 border">S/ 130.00</td></tr>
                         </tbody>
                     </table>
-                    <p class="text-sm text-gray-500">* Los pagos se realizan en el Banco de la Nación a la cuenta N° 00-458-12345.</p>
+                    <p class="text-sm text-gray-500">* Los pagos se realizan en el Banco de la Nación a la cuenta N° 00-271-001606.</p>
                 </div>
-                <!-- Tab: Formulario -->
                 <div id="mat-formulario" class="tab-content tab-content-mat">
                     <div id="success-matricula" class="success-box bg-green-100 p-4 rounded mb-4 text-center text-green-700 border-l-4 border-green-500">
                         <i class="fas fa-check-circle text-2xl mb-2"></i><br><b>¡Matrícula Registrada con Éxito!</b><br>Se ha enviado la constancia a su correo.
                     </div>
                     <form id="form-matricula" onsubmit="event.preventDefault(); submitForm('form-matricula', 'success-matricula')">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <input type="text" class="border p-2 rounded w-full" placeholder="DNI del Estudiante" value="70123456" readonly>
-                            <select class="border p-2 rounded w-full"><option>Arquitectura de Plataformas TI</option><option>Enfermería Técnica</option><option>Contabilidad</option></select>
-                            <input type="text" class="border p-2 rounded w-full md:col-span-2" placeholder="Apellidos y Nombres" required>
-                            <select class="border p-2 rounded w-full"><option>Semestre I</option><option>Semestre III</option><option>Semestre V</option></select>
-                            <input type="text" class="border p-2 rounded w-full" placeholder="N° Operación Voucher" required>
+                            <input type="text" class="border p-3 rounded w-full bg-gray-50" placeholder="DNI del Estudiante" value="70123456" readonly>
+                            <select class="border p-3 rounded w-full bg-white"><option>Arquitectura de Plataformas TI</option><option>Enfermería Técnica</option><option>Contabilidad</option><option>Producción Agropecuaria</option></select>
+                            <input type="text" class="border p-3 rounded w-full md:col-span-2" placeholder="Apellidos y Nombres" required>
+                            <select class="border p-3 rounded w-full bg-white"><option>Semestre I</option><option>Semestre III</option><option>Semestre V</option><option>Semestre II</option><option>Semestre IV</option><option>Semestre VI</option></select>
+                            <input type="text" class="border p-3 rounded w-full" placeholder="N° Operación Voucher" required>
                             <div class="md:col-span-2 border border-dashed border-gray-400 p-4 text-center text-gray-500 rounded cursor-pointer hover:bg-gray-50">
                                 <i class="fas fa-cloud-upload-alt text-2xl"></i><br>Adjuntar Voucher de Pago (JPG/PDF)
                             </div>
@@ -451,7 +454,6 @@
                         <button class="bg-blue-600 text-white p-3 rounded w-full font-bold hover:bg-blue-700 shadow">ENVIAR SOLICITUD DE MATRÍCULA</button>
                     </form>
                 </div>
-                <!-- Tab: Estado -->
                 <div id="mat-estado" class="tab-content tab-content-mat">
                     <div class="p-4 bg-yellow-50 border border-yellow-200 rounded">
                         <h4 class="font-bold text-yellow-800"><i class="fas fa-info-circle"></i> Consultar Estado</h4>
@@ -466,22 +468,21 @@
         </div>
     </div>
 
-    <!-- === 2. MODAL DETALLADO CONVALIDACIÓN === -->
     <div id="modal-tramite-convalidacion" class="modal">
         <div class="modal-content">
             <div class="modal-header bg-teal-600">
-                <h2 class="text-xl font-bold"><i class="fas fa-exchange-alt mr-2"></i> Trámite: Convalidación de Estudios</h2>
+                <h2 class="text-lg md:text-xl font-bold truncate"><i class="fas fa-exchange-alt mr-2"></i> Convalidación</h2>
                 <span class="close-btn" onclick="closeModal('modal-tramite-convalidacion')">&times;</span>
             </div>
             <div class="modal-body">
-                <div class="flex border-b mb-4 overflow-x-auto">
+                <div class="flex border-b mb-4 overflow-x-auto pb-1">
                     <div class="tab-btn active" onclick="openTab(event, 'conv-requisitos', 'tab-content-conv')">Requisitos</div>
                     <div class="tab-btn" onclick="openTab(event, 'conv-formulario', 'tab-content-conv')">Solicitud</div>
                 </div>
                 
                 <div id="conv-requisitos" class="tab-content tab-content-conv active">
                     <h3 class="font-bold text-lg mb-2 text-gray-800">Requisitos para Convalidación</h3>
-                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                    <ul class="list-disc pl-5 space-y-2 text-gray-700 text-sm md:text-base">
                         <li>Solicitud dirigida al Director General (FUT).</li>
                         <li>Certificados de estudios originales de la institución de procedencia.</li>
                         <li>Sílabos de las unidades didácticas visados por la institución de origen.</li>
@@ -494,8 +495,8 @@
                     </div>
                     <form id="form-convalidacion" onsubmit="event.preventDefault(); submitForm('form-convalidacion', 'success-convalidacion')">
                          <div class="grid grid-cols-1 gap-4 mb-4">
-                            <input type="text" class="border p-2 rounded w-full" placeholder="Institución de Procedencia" required>
-                            <select class="border p-2 rounded w-full"><option>Traslado Externo</option><option>Segunda Carrera</option></select>
+                            <input type="text" class="border p-3 rounded w-full" placeholder="Institución de Procedencia" required>
+                            <select class="border p-3 rounded w-full bg-white"><option>Traslado Externo</option><option>Segunda Carrera</option></select>
                              <div class="border border-dashed border-gray-400 p-4 text-center text-gray-500 rounded cursor-pointer hover:bg-gray-50">
                                 <i class="fas fa-cloud-upload-alt text-2xl"></i><br>Adjuntar Certificados y Sílabos (PDF Único)
                             </div>
@@ -507,15 +508,14 @@
         </div>
     </div>
 
-    <!-- === 3. MODAL DETALLADO TITULACIÓN === -->
     <div id="modal-tramite-titulacion" class="modal">
         <div class="modal-content">
             <div class="modal-header bg-purple-700">
-                <h2 class="text-xl font-bold"><i class="fas fa-graduation-cap mr-2"></i> Trámite: Titulación Profesional</h2>
+                <h2 class="text-lg md:text-xl font-bold truncate"><i class="fas fa-graduation-cap mr-2"></i> Titulación</h2>
                 <span class="close-btn" onclick="closeModal('modal-tramite-titulacion')">&times;</span>
             </div>
             <div class="modal-body">
-                <div class="flex border-b mb-4 overflow-x-auto">
+                <div class="flex border-b mb-4 overflow-x-auto pb-1">
                     <div class="tab-btn active" onclick="openTab(event, 'tit-requisitos', 'tab-content-tit')">Requisitos</div>
                     <div class="tab-btn" onclick="openTab(event, 'tit-modalidades', 'tab-content-tit')">Modalidades</div>
                     <div class="tab-btn" onclick="openTab(event, 'tit-formulario', 'tab-content-tit')">Inscripción</div>
@@ -523,7 +523,7 @@
                 
                 <div id="tit-requisitos" class="tab-content tab-content-tit active">
                     <h3 class="font-bold text-lg mb-2 text-gray-800">Requisitos para Obtención de Título</h3>
-                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                    <ul class="list-disc pl-5 space-y-2 text-gray-700 text-sm md:text-base">
                         <li>Haber aprobado los créditos del plan de estudios.</li>
                         <li>Acreditar nivel básico de idioma extranjero.</li>
                         <li>Haber realizado las Experiencias Formativas en Situaciones Reales de Trabajo (EFSRT).</li>
@@ -548,9 +548,9 @@
                     </div>
                     <form id="form-titulacion" onsubmit="event.preventDefault(); submitForm('form-titulacion', 'success-titulacion')">
                         <div class="grid grid-cols-1 gap-4 mb-4">
-                            <input type="text" class="border p-2 rounded w-full" placeholder="Título del Proyecto / Tesis" required>
-                            <select class="border p-2 rounded w-full"><option>Proyecto de Innovación</option><option>Examen de Suficiencia</option></select>
-                            <input type="text" class="border p-2 rounded w-full" placeholder="Nombre del Asesor (Opcional)">
+                            <input type="text" class="border p-3 rounded w-full" placeholder="Título del Proyecto / Tesis" required>
+                            <select class="border p-3 rounded w-full bg-white"><option>Proyecto de Innovación</option><option>Examen de Suficiencia</option></select>
+                            <input type="text" class="border p-3 rounded w-full" placeholder="Nombre del Asesor (Opcional)">
                         </div>
                         <button class="bg-purple-700 text-white p-3 rounded w-full font-bold hover:bg-purple-800 shadow">REGISTRAR CARPETA</button>
                     </form>
@@ -559,30 +559,39 @@
         </div>
     </div>
 
-    <!-- Modal Contacto -->
-    <div id="modal-contacto" class="modal"><div class="modal-content"><div class="modal-header"><h2>Contacto</h2><span class="close-btn" onclick="closeModal('modal-contacto')">&times;</span></div><div class="modal-body"><form class="space-y-4"><input type="text" placeholder="Nombre" class="w-full border p-2"><textarea placeholder="Mensaje" class="w-full border p-2"></textarea><button class="bg-blue-600 text-white p-2 rounded w-full">Enviar</button></form></div></div></div>
-
-    <!-- Modal Vista Previa Documento -->
-    <div id="modal-preview-doc" class="modal" style="z-index: 110;">
-        <div class="modal-content bg-gray-600" style="max-width: 800px; height: 90vh;">
-            <div class="flex justify-between items-center p-2 text-white bg-gray-800 rounded-t">
-                <span id="preview-title" class="font-bold">Vista Previa</span>
-                <span class="cursor-pointer font-bold px-2 hover:text-red-400" onclick="document.getElementById('modal-preview-doc').style.display='none'">&times;</span>
+    <div id="modal-contacto" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header"><h2>Contacto</h2><span class="close-btn" onclick="closeModal('modal-contacto')">&times;</span></div>
+            <div class="modal-body">
+                <form class="space-y-4">
+                    <input type="text" placeholder="Nombre" class="w-full border p-3 rounded">
+                    <textarea placeholder="Mensaje" class="w-full border p-3 rounded"></textarea>
+                    <button class="bg-blue-600 text-white p-3 rounded w-full font-bold">Enviar</button>
+                </form>
             </div>
-            <div class="bg-gray-500 p-8 h-full overflow-auto flex justify-center">
-                <div class="bg-white w-full max-w-2xl h-[1000px] shadow-2xl p-10 text-black">
+        </div>
+    </div>
+
+    <div id="modal-preview-doc" class="modal" style="z-index: 110;">
+        <div class="modal-content bg-gray-600" style="max-width: 800px; height: 95vh; margin-top: 1vh;">
+            <div class="flex justify-between items-center p-3 text-white bg-gray-800 rounded-t sticky top-0">
+                <span id="preview-title" class="font-bold truncate mr-2">Vista Previa</span>
+                <span class="cursor-pointer font-bold px-2 hover:text-red-400 text-2xl" onclick="document.getElementById('modal-preview-doc').style.display='none'">&times;</span>
+            </div>
+            <div class="bg-gray-500 p-2 md:p-8 h-full overflow-auto flex justify-center pb-20">
+                <div class="bg-white w-full max-w-2xl min-h-[800px] shadow-2xl p-6 md:p-10 text-black mx-auto">
                     <div class="flex justify-between items-center border-b-2 border-black pb-4 mb-8">
                         <div class="text-center w-full">
-                            <h2 class="font-bold text-xl uppercase">Documento Oficial</h2>
-                            <p class="text-sm">Instituto de Educación Superior Tecnológico Público "Chota"</p>
+                            <h2 class="font-bold text-lg md:text-xl uppercase">Documento Oficial</h2>
+                            <p class="text-xs md:text-sm">Instituto de Educación Superior Tecnológico Público "Chota"</p>
                         </div>
                     </div>
-                    <div class="space-y-6 text-sm font-serif">
+                    <div class="space-y-6 text-xs md:text-sm font-serif">
                         <p class="text-right">Chota, 2025</p>
                         <p><strong>CONTENIDO DEL DOCUMENTO:</strong></p>
                         <p class="leading-loose">El presente documento certifica y/o solicita lo correspondiente a los trámites administrativos vigentes en la institución...</p>
-                        <div class="h-64 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400">
-                            [Vista Previa del Contenido]
+                        <div class="h-64 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 text-center p-4">
+                            [Vista Previa del Contenido Adaptable]
                         </div>
                     </div>
                 </div>
@@ -590,26 +599,23 @@
         </div>
     </div>
 
-    <!-- === MODAL INTRANET ACADÉMICA (DASHBOARD) === -->
     <div id="modal-intranet" class="modal">
         <div class="modal-content" style="max-width: 1100px; background: #f3f4f6;">
-            <!-- Header Intranet -->
-            <div class="bg-iestp text-white p-4 flex justify-between items-center rounded-t-lg">
+            <div class="bg-iestp text-white p-4 flex justify-between items-center rounded-t-lg sticky top-0 z-20">
                 <div class="flex items-center space-x-4">
-                    <div class="bg-white text-iestp w-10 h-10 rounded-full flex items-center justify-center font-bold">JP</div>
+                    <div class="bg-white text-iestp w-10 h-10 rounded-full flex items-center justify-center font-bold shadow">JP</div>
                     <div>
-                        <h2 class="font-bold text-lg">Hola, Dennis Vasquez</h2>
+                        <h2 class="font-bold text-sm md:text-lg">Hola, Dennis Vasquez</h2>
                         <span class="text-xs bg-green-500 px-2 py-0.5 rounded">Alumno Regular</span>
                     </div>
                 </div>
-                <button onclick="closeModal('modal-intranet')" class="text-white hover:text-red-300 font-bold"><i class="fas fa-sign-out-alt mr-2"></i> Cerrar Sesión</button>
+                <button onclick="closeModal('modal-intranet')" class="text-white hover:text-red-300 font-bold text-sm md:text-base"><i class="fas fa-sign-out-alt mr-2"></i> Cerrar</button>
             </div>
             
-            <div class="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
-                <!-- Sidebar Perfil -->
+            <div class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div class="md:col-span-1 space-y-4">
                     <div class="bg-white p-4 rounded shadow text-center">
-                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-100">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=200&q=80" class="w-24 h-24 md:w-32 md:h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-100">
                         <h3 class="font-bold text-gray-800">Dennis Jhoel Vasquez Burga</h3>
                         <p class="text-sm text-gray-500">Cod: 70926926</p>
                         <div class="mt-4 text-left text-sm space-y-2 border-t pt-4">
@@ -627,28 +633,25 @@
                     </div>
                 </div>
 
-                <!-- Contenido Principal Dashboard -->
                 <div class="md:col-span-3 space-y-6">
-                    <!-- Stats Cards -->
-                    <div class="grid grid-cols-3 gap-4">
-                        <div class="bg-white p-4 rounded shadow border-l-4 border-blue-500">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded shadow border-l-4 border-blue-500 flex justify-between md:block items-center">
                             <div class="text-gray-500 text-sm">Promedio Ponderado</div>
                             <div class="text-2xl font-bold text-gray-800">16.5</div>
                         </div>
-                        <div class="bg-white p-4 rounded shadow border-l-4 border-green-500">
+                        <div class="bg-white p-4 rounded shadow border-l-4 border-green-500 flex justify-between md:block items-center">
                             <div class="text-gray-500 text-sm">Cursos Matriculados</div>
                             <div class="text-2xl font-bold text-gray-800">07</div>
                         </div>
-                        <div class="bg-white p-4 rounded shadow border-l-4 border-red-500">
+                        <div class="bg-white p-4 rounded shadow border-l-4 border-red-500 flex justify-between md:block items-center">
                             <div class="text-gray-500 text-sm">Asistencia</div>
                             <div class="text-2xl font-bold text-gray-800">98%</div>
                         </div>
                     </div>
 
-                    <!-- Tabla de Notas -->
-                    <div class="bg-white p-6 rounded shadow">
+                    <div class="bg-white p-4 md:p-6 rounded shadow overflow-x-auto">
                         <h3 class="font-bold text-lg mb-4 text-gray-800 border-b pb-2">Récord de Notas - Semestre 2025-I</h3>
-                        <table class="w-full text-left text-sm">
+                        <table class="w-full text-left text-sm min-w-[500px]">
                             <thead>
                                 <tr class="bg-gray-50 text-gray-600"><th class="p-3">Unidad Didáctica</th><th class="p-3 text-center">Créditos</th><th class="p-3 text-center">Promedio</th><th class="p-3 text-center">Estado</th></tr>
                             </thead>
@@ -670,23 +673,54 @@
         </div>
     </div>
 
-    <!-- Footer -->
     <footer class="bg-gray-900 text-gray-300 py-6 mt-auto text-center text-sm">
         <p>&copy; 2025 Secretaría Académica IESTP Chota.</p>
     </footer>
 
-    <!-- Scripts -->
     <script>
-        function openModal(id) { closeAllModals(); document.getElementById(id).style.display = 'block'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        function closeAllModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-        function switchModal(close, open) { closeModal(close); setTimeout(() => openModal(open), 200); }
-        function submitForm(f, s) { document.getElementById(f).style.display='none'; document.getElementById(s).style.display='block'; }
+        // Lógica del Menú Móvil (Hamburguesa)
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+
+        // Lógica de Modales
+        function openModal(id) { 
+            closeAllModals(); 
+            document.getElementById(id).style.display = 'block'; 
+            document.body.style.overflow = 'hidden'; // Evitar scroll de fondo
+        }
         
+        function closeModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            document.body.style.overflow = 'auto'; // Restaurar scroll
+        }
+        
+        function closeAllModals() { 
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+            document.getElementById('mobile-menu').classList.add('hidden'); // Cerrar menú móvil también
+            document.body.style.overflow = 'auto';
+        }
+        
+        function switchModal(close, open) { 
+            closeModal(close); 
+            setTimeout(() => openModal(open), 200); 
+        }
+        
+        function submitForm(f, s) { 
+            document.getElementById(f).style.display='none'; 
+            document.getElementById(s).style.display='block'; 
+        }
+        
+        // Lógica de Carreras
         function showCarreraDetail(id) {
             document.getElementById('lista-carreras').style.display = 'none';
-            document.querySelectorAll('.carrera-detail').forEach(d => d.style.display = 'none'); // Ocultar todos
-            document.getElementById('detalle-' + id).style.display = 'block'; // Mostrar seleccionado
+            document.querySelectorAll('.carrera-detail').forEach(d => d.style.display = 'none');
+            document.getElementById('detalle-' + id).style.display = 'block';
         }
 
         function hideCarreraDetail() {
@@ -694,6 +728,7 @@
             document.getElementById('lista-carreras').style.display = 'grid';
         }
 
+        // Lógica de Tabs
         function openTab(evt, tabName, groupClass) {
             var i, tabcontent, tablinks;
             tabcontent = document.getElementsByClassName(groupClass);
@@ -708,9 +743,22 @@
             evt.currentTarget.className += " active";
         }
 
-        function openPreview(t) { document.getElementById('preview-title').innerText = t; document.getElementById('modal-preview-doc').style.display = 'block'; }
-        function openIntranetDashboard() { setTimeout(() => openModal('modal-intranet'), 500); }
-        window.onclick = function(e) { if(e.target.classList.contains('modal')) e.target.style.display = 'none'; }
+        // Vista Previa y Dashboard
+        function openPreview(t) { 
+            document.getElementById('preview-title').innerText = t; 
+            document.getElementById('modal-preview-doc').style.display = 'block'; 
+        }
+        function openIntranetDashboard() { 
+            setTimeout(() => openModal('modal-intranet'), 500); 
+        }
+        
+        // Cerrar al hacer clic fuera del modal
+        window.onclick = function(e) { 
+            if(e.target.classList.contains('modal')) {
+                e.target.style.display = 'none'; 
+                document.body.style.overflow = 'auto';
+            }
+        }
     </script>
 </body>
 </html>
